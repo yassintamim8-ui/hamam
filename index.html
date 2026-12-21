@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f3d3e"><title>نظام إدارة الحمام</title>
+<link rel="manifest" href="manifest.json">
+<style>body{font-family:sans-serif;background:#f6f4ee;color:#0f3d3e;text-align:center;padding:40px 20px;font-size:18px}
+label{display:inline-block;background:#0f3d3e;color:#fff;padding:16px 28px;border-radius:12px;margin-top:20px}input{display:none}</style></head><body>
+<h2>نظام إدارة الحمام</h2>
+<p>أول مرة بس: اختار ملف البرنامج من موبايلك.<br>الملف بيفضل على الموبايل ومبيترفعش على النت.</p>
+<label>اختيار ملف البرنامج<input type="file" id="f" accept=".html,text/html"></label>
+<p id="msg"></p>
+<script>
+(async()=>{
+const msg=document.getElementById('msg');
+try{
+ await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+ if(!navigator.serviceWorker.controller) await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));
+ const c=await caches.open('private');
+ if(!location.search.includes('change') && await c.match('private-app.html')) return location.replace('private-app.html');
+ document.getElementById('f').onchange=async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const text=await file.text();
+  if(!text.includes('نظام إدارة الحمام')){msg.textContent='ده مش ملف البرنامج.';return;}
+  await c.put('private-app.html',new Response(text,{headers:{'Content-Type':'text/html; charset=utf-8'}}));
+  if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist();
+  location.replace('private-app.html');
+ };
+}catch(err){msg.textContent='المتصفح مش قادر يجهز التطبيق. افتح اللينك في Chrome.';}
+})();
+</script></body></html>
